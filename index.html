@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Power Traffic Jam: reroute the city grid</title>
+<meta name="description" content="Power Traffic Jam: tap substation switches and turn phase-shifting valves to steer electricity around overloaded lines as evening demand climbs. Compare your fix against the costly old way (redispatch).">
+<meta name="theme-color" content="#141c3a">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Power Traffic Jam: can you keep the city out of the red?">
+<meta name="twitter:description" content="Electricity flows down every path at once. Flip switches and adjust transformer valves to clear grid bottlenecks without paying for expensive peaker plants.">
+<meta name="twitter:image" content="https://jimsantana1.github.io/power-traffic-jam/share.png">
+<meta property="og:title" content="Power Traffic Jam: can you keep the city out of the red?">
+<meta property="og:description" content="A free browser game about how AI models like DeepMind's CANOS-PST and CANOS-Switch relieve power grid congestion in milliseconds.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jimsantana1.github.io/power-traffic-jam/">
+<meta property="og:image" content="https://jimsantana1.github.io/power-traffic-jam/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141c3a'/%3E%3Cpath d='M36 10L18 36h13l-3 18 18-26H33l3-18z' fill='%23ffc23d'/%3E%3C/svg%3E">
+<style>
+:root{--cream:#fff8ee;--ink:#2b2118;--ink2:#5c4b3b;--gold:#f4a623;--amber:#e98a15;--sun:#ffcf4a;--night:#141c3a;--night2:#23315c;--teal:#1f8fae;--good:#22a06b;--warn:#f59e0b;--bad:#e54835;--card:#ffffff;--line:#efe1cc;--shadow:0 6px 24px rgba(20,28,58,.10),0 1px 3px rgba(20,28,58,.08)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:linear-gradient(180deg,#fff3df 0,#fff8ee 420px,#fdf6ea 100%);line-height:1.45}
+button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:#b05f00}
+.wrap{max-width:1160px;margin:0 auto;padding:0 16px 36px}
+.hero{position:relative;overflow:hidden;border-radius:0 0 28px 28px;margin:0 -16px;min-height:215px;color:#fff;box-shadow:var(--shadow);background:linear-gradient(135deg,#0f172a 0%,#1d2d59 52%,#b85d19 92%,#f4a623 100%)}
+.hero .ht{position:relative;padding:24px 24px 78px;max-width:760px;text-shadow:0 2px 10px rgba(10,14,35,.55)}
+.kicker{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(4px);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.hero h1{font-size:clamp(32px,5.5vw,52px);margin:10px 0 6px;line-height:1.03;letter-spacing:-.02em}
+.hero p{margin:0;font-size:clamp(15px,2.1vw,17px);max-width:620px;color:rgba(255,255,255,.93)}
+.tally{position:sticky;top:0;z-index:20;margin:-50px auto 16px;max-width:1120px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-radius:20px;box-shadow:var(--shadow);padding:10px 12px;border:1px solid var(--line)}
+.tally>div{text-align:center;padding:2px 4px}.tally .lab{font-size:11px;color:var(--ink2);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.tally .val{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+.val.good{color:var(--good)}.val.warn{color:#c97a00}.val.bad{color:var(--bad)}
+.main-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;align-items:start}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:16px 16px 18px;border:1px solid var(--line);margin-bottom:16px}
+.card h2{font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.card h2 .badge{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--sun),var(--amber));color:#fff;font-size:14px;font-weight:800;flex:none}
+.sub{color:var(--ink2);font-size:13.5px;margin:0 0 10px}
+.scenarios{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pill{border:1px solid #e6d3b5;background:#fff7e8;border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700;color:var(--ink);transition:all .15s}
+.pill.active{background:var(--night);color:#ffe7b8;border-color:var(--night)}
+.board-wrap{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#1a274d 0%,#0d1429 100%);box-shadow:inset 0 0 0 3px #f3d9ad,0 4px 18px rgba(15,23,42,.22);user-select:none;-webkit-user-select:none}
+#gridCanvas{display:block;width:100%;height:auto;aspect-ratio:16/10.5;cursor:pointer;touch-action:manipulation}
+.hud-top{position:absolute;left:10px;top:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none;flex-wrap:wrap}
+.chip{background:rgba(13,20,41,.82);color:#fff2d6;border:1px solid rgba(255,231,184,.28);font-weight:700;font-size:12.5px;padding:5px 10px;border-radius:999px;font-variant-numeric:tabular-nums}
+.chip.alert{background:rgba(229,72,53,.92);color:#fff;border-color:#ffd0ca}
+.chip.ok{background:rgba(34,160,107,.92);color:#fff;border-color:#b8f3d8}
+.toast{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(255,248,238,.97);color:var(--ink);padding:8px 14px;border-radius:14px;font-weight:700;font-size:13.5px;box-shadow:0 4px 16px rgba(0,0,0,.35);opacity:0;transition:opacity .25s;pointer-events:none;max-width:92%;text-align:center}
+.toast.on{opacity:1}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-size:12.5px;color:var(--ink2);font-weight:600}
+.legend span{display:inline-flex;align-items:center;gap:6px}.dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid #f0d7ae;border-radius:13px;padding:10px 14px;font-weight:800;font-size:14.5px;background:#fff4df;min-height:44px;transition:transform .08s,background .15s}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,var(--sun),var(--amber));color:#fff;border:0;box-shadow:0 4px 14px rgba(233,138,21,.32);text-shadow:0 1px 2px rgba(120,60,0,.35)}
+.btn.ai{background:linear-gradient(135deg,#1f8fae,#145b75);color:#fff;border:0;box-shadow:0 4px 14px rgba(31,143,174,.32)}
+.btn.small{padding:7px 11px;font-size:13px;min-height:36px}
+.ctrl-group{display:grid;gap:10px;margin:10px 0}
+.ctrl-item{background:#fffaf1;border:1px solid #f0dfc4;border-radius:14px;padding:10px 12px}
+.ctrl-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-weight:700;font-size:14px}
+.sw-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sw-btn{border:1px solid #e7d3b4;background:#fff;border-radius:12px;padding:9px 10px;text-align:left;transition:all .15s}
+.sw-btn .sw-name{font-weight:800;font-size:13.5px;display:block}.sw-btn .sw-state{font-size:12px;font-weight:700}
+.sw-btn.closed{border-color:#22a06b;background:#effcf5}.sw-btn.closed .sw-state{color:#157a4f}
+.sw-btn.open{border-color:#d97706;background:#fff7e6}.sw-btn.open .sw-state{color:#b45309}
+input[type=range]{width:100%;accent-color:var(--amber);cursor:pointer}
+.score-box{background:linear-gradient(135deg,#141c3a,#243463);color:#fff;border-radius:18px;padding:14px 16px;margin-top:10px}
+.score-box h3{margin:0 0 6px;font-size:16px;color:#ffcf4a}
+.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.score-metric{background:rgba(255,255,255,.09);border-radius:12px;padding:8px 10px}
+.score-metric .m-lab{font-size:11.5px;color:#cbd5e1;text-transform:uppercase;letter-spacing:.04em}
+.score-metric .m-val{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.explainer{font-size:14px;color:var(--ink2)}.explainer strong{color:var(--ink)}
+.footer{text-align:center;color:var(--ink2);font-size:13px;margin-top:8px}
+@media (max-width:860px){.main-grid{grid-template-columns:1fr}.tally{grid-template-columns:repeat(2,1fr);margin-top:-36px}.hero .ht{padding:20px 18px 60px}.chip{font-size:10.5px;padding:3px 7px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero"><div class="ht">
+    <span class="kicker">Jim Santana AI &middot; Companion Simulation</span>
+    <h1>Power Traffic Jam</h1>
+    <p>Evening demand is surging across Metro Grid. Electricity spreads across <em>every</em> connected wire at once&mdash;tap switches and turn transformer valves to keep every line out of the red.</p>
+  </div></header>
+  <section class="tally" aria-label="Grid status">
+    <div><div class="lab">Evening Clock</div><div class="val" id="tClock">5:30 PM</div></div>
+    <div><div class="lab">Lines in Red</div><div class="val bad" id="tRed">0</div></div>
+    <div><div class="lab">Your Grid Cost</div><div class="val good" id="tYourCost">$0</div></div>
+    <div><div class="lab">Old Way (Redispatch)</div><div class="val warn" id="tOldCost">$0</div></div>
+  </section>
+  <div class="main-grid">
+    <div>
+      <div class="card">
+        <div class="scenarios" role="tablist" aria-label="Scenarios">
+          <button class="pill active" data-sc="0">1. Evening Rush</button>
+          <button class="pill" data-sc="1">2. Heatwave + AI Surge</button>
+          <button class="pill" data-sc="2">3. Storm Line Trip (N-1)</button>
+        </div>
+        <div class="board-wrap">
+          <canvas id="gridCanvas" width="960" height="630" aria-label="Interactive power grid map"></canvas>
+          <div class="hud-top">
+            <span class="chip" id="hudDemand">Total Load: 520 MW</span>
+            <span class="chip ok" id="hudStatus">Grid Stable</span>
+          </div>
+          <div class="toast" id="toast"></div>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:#22c55e"></i>Healthy (&lt;75%)</span>
+          <span><i class="dot" style="background:#f59e0b"></i>Busy (75&ndash;100%)</span>
+          <span><i class="dot" style="background:#ef4444"></i>Overloaded (&gt;100%)</span>
+          <span><i class="dot" style="background:#38bdf8"></i>Tap SW badge on map</span>
+        </div>
+        <div class="row" style="margin-top:12px;justify-content:space-between">
+          <div class="row">
+            <button class="btn primary" id="btnPlay">&#9654; Start Evening Surge</button>
+            <button class="btn small" id="btnStep">Step +30 min</button>
+            <button class="btn small" id="btnReset">Reset</button>
+          </div>
+          <button class="btn ai" id="btnAI">&#9889; Ask CANOS AI</button>
+        </div>
+      </div>
+      <div class="card explainer">
+        <h2><span class="badge">?</span>Why one switch moves power everywhere</h2>
+        <p style="margin:6px 0 0">Unlike trucks on a highway, electricity obeys <strong>Kirchhoff's laws</strong>: it splits across every connected wire according to electrical impedance. Clearing one red line can push another into the red. This simulation runs a real <strong>DC power-flow solver</strong> every time you click&mdash;comparing free substation switches and phase-shifting valves against costly <strong>redispatch</strong> (paying peaker plants to ramp up while curtailing cheap wind).</p>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2><span class="badge">1</span>Phase-Shifting Valves (PST)</h2>
+        <p class="sub">Like CANOS-PST: push or pull megawatts across parallel corridors without turning down clean power.</p>
+        <div class="ctrl-group">
+          <div class="ctrl-item">
+            <div class="ctrl-head"><span>PST-A &middot; North Ridge Valve</span><span id="pstAVal">0&deg;</span></div>
+            <input type="range" id="pstA" min="-20" max="20" step="2" value="0" aria-label="North Ridge PST angle">
+          </div>
+          <div class="ctrl-item">
+            <div class="ctrl-head"><span>PST-B &middot; River Crossing Valve</span><span id="pstBVal">0&deg;</span></div>
+            <input type="range" id="pstB" min="-20" max="20" step="2" value="0" aria-label="River Crossing PST angle">
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span class="badge">2</span>Substation Switches</h2>
+        <p class="sub">Like CANOS-Switch: open or close breakers to rewire the grid's topology on the fly.</p>
+        <div class="sw-grid" id="switchPanel"></div>
+      </div>
+      <div class="score-box">
+        <h3>Scoreboard vs. The Old Way</h3>
+        <div style="font-size:13.5px;color:#e2e8f0" id="scoreSummary">Start the evening surge or tap Step +30 min. Keep every line under 100% to beat redispatch.</div>
+        <div class="score-grid">
+          <div class="score-metric"><div class="m-lab">Peak Line Load</div><div class="m-val" id="mPeak">0%</div></div>
+          <div class="score-metric"><div class="m-lab">Money Saved</div><div class="m-val" style="color:#4ade80" id="mSaved">$0</div></div>
+        </div>
+        <div style="font-size:12.5px;color:#94a3b8" id="aiNote">Tip: Hit "Ask CANOS AI" anytime to watch a fast solver search 1,296 grid states in milliseconds.</div>
+      </div>
+    </div>
+  </div>
+  <p class="footer">Companion simulation for <strong>Jim Santana AI</strong> &middot; Built with real DC power-flow equations (no downloads, runs locally in your browser).</p>
+</div>
+<script>
+(() => {
+  const NODES = [
+    { id:0, name:"North Wind",    x:135, y:125, kind:"gen",  icon:"\uD83C\uDF2C\uFE0F", baseP: 210 },
+    { id:1, name:"Solar Valley",  x:130, y:340, kind:"gen",  icon:"\u2600\uFE0F", baseP: 145 },
+    { id:2, name:"Hydro Dam",     x:150, y:535, kind:"gen",  icon:"\uD83D\uDCA7", baseP: 130 },
+    { id:3, name:"North Sub",     x:395, y:142, kind:"sub",  icon:"\u26A1", baseP: -35 },
+    { id:4, name:"Central Hub",   x:425, y:325, kind:"sub",  icon:"\u26A1", baseP: -60 },
+    { id:5, name:"River Sub",     x:410, y:520, kind:"sub",  icon:"\u26A1", baseP: -45 },
+    { id:6, name:"East Peaker",   x:675, y:118,  kind:"gen",  icon:"\uD83C\uDFED", baseP: 55  },
+    { id:7, name:"Downtown",      x:765, y:245, kind:"load", icon:"\uD83C\uDFD9\uFE0F", baseP: -165 },
+    { id:8, name:"AI Data Ctr",   x:825, y:415, kind:"load", icon:"\uD83D\uDDA5\uFE0F", baseP: -135 },
+    { id:9, name:"South Suburbs", x:720, y:545, kind:"load", icon:"\uD83C\uDFD8\uFE0F", baseP: -100 },
+  ];
+  const BASE_LINES = [
+    { id:0,  u:0, v:3, x:0.12, limit:215 },
+    { id:1,  u:0, v:4, x:0.18, limit:112, switchable:true, swName:"SW-1 North Bypass", closed:true, tPos:0.62 },
+    { id:2,  u:1, v:3, x:0.20, limit:115, tPos:0.32 },
+    { id:3,  u:1, v:4, x:0.13, limit:165 },
+    { id:4,  u:1, v:5, x:0.19, limit:125 },
+    { id:5,  u:2, v:5, x:0.12, limit:175 },
+    { id:6,  u:3, v:4, x:0.15, limit:130, switchable:true, swName:"SW-2 Mid Tie", closed:true },
+    { id:7,  u:4, v:5, x:0.16, limit:135, switchable:true, swName:"SW-3 South Tie", closed:true },
+    { id:8,  u:3, v:6, x:0.17, limit:140 },
+    { id:9,  u:3, v:7, x:0.11, limit:108, pst:"A" },
+    { id:10, u:4, v:7, x:0.14, limit:155 },
+    { id:11, u:4, v:8, x:0.12, limit:138, switchable:true, swName:"SW-4 Data Express", closed:true },
+    { id:12, u:5, v:8, x:0.15, limit:155, pst:"B" },
+    { id:13, u:5, v:9, x:0.14, limit:150 },
+    { id:14, u:6, v:7, x:0.13, limit:130 },
+    { id:15, u:7, v:8, x:0.16, limit:135 },
+    { id:16, u:8, v:9, x:0.17, limit:130 },
+  ];
+  const SCENARIOS = [
+    { name:"Evening Rush", desc:"Lights and ovens surge across Downtown while North Wind pushes hard.", trippedLine:-1, profile:function(t){ var w=Math.sin((t/10)*Math.PI); return {0:225+65*w,1:Math.max(35,145-11*t),2:125+40*(t/10),7:-165-90*w,8:-125-35*(t/10),9:-95-55*w}; } },
+    { name:"Heatwave + AI Surge", desc:"Air conditioners and the East AI Data Center spike at 6:30 PM as solar fades.", trippedLine:-1, profile:function(t){ var w=Math.sin((t/10)*Math.PI); return {0:240+75*w,1:Math.max(20,155-14*t),2:145+55*(t/10),7:-175-95*w,8:-150-75*Math.pow(t/10,0.8),9:-105-65*w}; } },
+    { name:"Storm Line Trip (N-1)", desc:"Lightning trips North Sub to Downtown at 5:00 PM! Reroute around the outage.", trippedLine:9, profile:function(t){ var w=Math.sin((t/10)*Math.PI); return {0:225+50*w,1:Math.max(30,140-11*t),2:135+45*(t/10),7:-160-75*w,8:-135-50*(t/10),9:-100-45*w}; } }
+  ];
+  var scenarioIdx=0, stepIdx=0, playing=false, playTimer=null, yourCost=0, oldCost=0, peakPct=0, pstA=0, pstB=0, animT=0;
+  var lines=BASE_LINES.map(function(l){ return Object.assign({},l,{flow:0,pct:0,tripped:false}); });
+  var nodeP=NODES.map(function(n){ return n.baseP; });
+  var canvas=document.getElementById("gridCanvas"), ctx=canvas.getContext("2d");
+  var pstAEl=document.getElementById("pstA"), pstBEl=document.getElementById("pstB");
+  var pstAVal=document.getElementById("pstAVal"), pstBVal=document.getElementById("pstBVal");
+  var switchPanel=document.getElementById("switchPanel"), toastEl=document.getElementById("toast"), toastTimer=null;
+  function showToast(msg){ toastEl.textContent=msg; toastEl.classList.add("on"); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ toastEl.classList.remove("on"); }, 2600); }
+  function solveLinear(A,b){ var n=b.length, M=A.map(function(row,i){ return row.concat([b[i]]); }); for(var i=0;i<n;i++){ var maxR=i; for(var r=i+1;r<n;r++) if(Math.abs(M[r][i])>Math.abs(M[maxR][i])) maxR=r; var tmp=M[i]; M[i]=M[maxR]; M[maxR]=tmp; var piv=M[i][i]; if(Math.abs(piv)<1e-9) return null; for(var c=i;c<=n;c++) M[i][c]/=piv; for(var r=0;r<n;r++){ if(r===i) continue; var f=M[r][i]; for(var c=i;c<=n;c++) M[r][c]-=f*M[i][c]; } } return M.map(function(row){ return row[n]; }); }
+  function getInjections(scIdx,t){ var p=NODES.map(function(n){ return n.baseP; }); var prof=SCENARIOS[scIdx].profile(t); for(var k in prof) p[Number(k)]=prof[k]; var sum=0; for(var i=0;i<p.length;i++) if(i!==6) sum+=p[i]; p[6]=-sum; return p; }
+  function solvePowerFlow(pVec,lineStates,degA,degB){ var n=NODES.length, slack=6, idxMap=[]; for(var i=0;i<n;i++) if(i!==slack) idxMap.push(i); var m=idxMap.length, posOf=new Array(n).fill(-1); idxMap.forEach(function(id,k){ posOf[id]=k; }); var B=[]; for(var i=0;i<m;i++) B.push(new Array(m).fill(0)); var rhs=idxMap.map(function(id){ return pVec[id]/100; }); for(var li=0;li<lineStates.length;li++){ var l=lineStates[li]; if((l.switchable&&!l.closed)||l.tripped) continue; var b=1/l.x; var sDeg=l.pst==="A"?degA:(l.pst==="B"?degB:0); var phi=(sDeg*Math.PI)/180; var pu=posOf[l.u], pv=posOf[l.v]; if(pu>=0) B[pu][pu]+=b; if(pv>=0) B[pv][pv]+=b; if(pu>=0&&pv>=0){ B[pu][pv]-=b; B[pv][pu]-=b; } if(phi!==0){ if(pu>=0) rhs[pu]-=b*phi; if(pv>=0) rhs[pv]+=b*phi; } } var sol=solveLinear(B,rhs); if(!sol) return {valid:false,flows:lineStates.map(function(){return 0;}),pcts:lineStates.map(function(){return 0;}),overloadMW:9999,maxPct:999,redCount:99}; var theta=new Array(n).fill(0); idxMap.forEach(function(id,k){ theta[id]=sol[k]; }); var overloadMW=0, maxPct=0, redCount=0, flows=[], pcts=[]; for(var li=0;li<lineStates.length;li++){ var l=lineStates[li]; if((l.switchable&&!l.closed)||l.tripped){ flows.push(0); pcts.push(0); continue; } var b=1/l.x; var sDeg=l.pst==="A"?degA:(l.pst==="B"?degB:0); var phi=(sDeg*Math.PI)/180; var mw=b*(theta[l.u]-theta[l.v]+phi)*100; var pct=(Math.abs(mw)/l.limit)*100; flows.push(mw); pcts.push(pct); if(pct>maxPct) maxPct=pct; if(pct>100.01){ redCount++; overloadMW+=(Math.abs(mw)-l.limit); } } return {valid:true,flows:flows,pcts:pcts,overloadMW:overloadMW,maxPct:maxPct,redCount:redCount}; }
+  function clockText(t){ var mins=16*60+t*30; var h24=Math.floor(mins/60); var h12=h24>12?h24-12:h24; var mm=String(mins%60).padStart(2,"0"); return h12+":"+mm+" PM"; }
+  function updateUI(res){ document.getElementById("tClock").textContent=clockText(stepIdx); var tRed=document.getElementById("tRed"); tRed.textContent=res.redCount; tRed.className="val "+(res.redCount===0?"good":"bad"); var tYour=document.getElementById("tYourCost"); tYour.textContent="$"+Math.round(yourCost).toLocaleString(); tYour.className="val "+(yourCost===0?"good":(yourCost<oldCost*0.5?"warn":"bad")); document.getElementById("tOldCost").textContent="$"+Math.round(oldCost).toLocaleString(); var totalLoad=0; nodeP.forEach(function(p){ if(p<0) totalLoad+=-p; }); document.getElementById("hudDemand").textContent="Total Load: "+Math.round(totalLoad)+" MW"; var hudStatus=document.getElementById("hudStatus"); if(res.redCount>0){ hudStatus.textContent="OVERLOAD \u00B7 "+res.redCount+" line"+(res.redCount>1?"s":"")+" in red ("+Math.round(res.maxPct)+"%)"; hudStatus.className="chip alert"; } else { hudStatus.textContent="Grid Stable \u00B7 Max Line "+Math.round(res.maxPct)+"%"; hudStatus.className="chip ok"; } document.getElementById("mPeak").textContent=Math.round(Math.max(peakPct,res.maxPct))+"%"; var saved=Math.max(0,Math.round(oldCost-yourCost)); document.getElementById("mSaved").textContent="$"+saved.toLocaleString(); pstAVal.textContent=(pstA>0?"+":"")+pstA+"\u00B0"; pstBVal.textContent=(pstB>0?"+":"")+pstB+"\u00B0"; }
+  function applyState(){ var sc=SCENARIOS[scenarioIdx]; nodeP=getInjections(scenarioIdx,stepIdx); lines.forEach(function(l,i){ l.tripped=(sc.trippedLine===i&&stepIdx>=2); }); var res=solvePowerFlow(nodeP,lines,pstA,pstB); lines.forEach(function(l,i){ l.flow=res.flows[i]; l.pct=res.pcts[i]; }); updateUI(res); }
+  function renderSwitchButtons(){ switchPanel.innerHTML=""; lines.forEach(function(l,idx){ if(!l.switchable) return; var b=document.createElement("button"); b.className="sw-btn "+(l.closed?"closed":"open"); b.innerHTML="<span class=\"sw-name\">"+l.swName+"</span><span class=\"sw-state\">"+(l.closed?"CLOSED (Flowing)":"OPEN (Rerouted)")+"</span>"; b.onclick=function(){ toggleSwitch(idx); }; switchPanel.appendChild(b); }); }
+  function toggleSwitch(idx){ var l=lines[idx]; if(!l.switchable) return; l.closed=!l.closed; var test=solvePowerFlow(nodeP,lines,pstA,pstB); if(!test.valid){ l.closed=!l.closed; showToast("Can't open that switch\u2014it would isolate part of the city!"); return; } renderSwitchButtons(); applyState(); showToast(l.swName+" "+(l.closed?"closed":"opened")+" \u2014 flows recalculated"); }
+  function advanceStep(){ if(stepIdx>=10){ stopPlay(); var saved=Math.max(0,Math.round(oldCost-yourCost)); document.getElementById("scoreSummary").textContent=yourCost===0?("Flawless shift! Zero overloads from 4:00 PM to 9:00 PM\u2014saving $"+saved.toLocaleString()+" compared to redispatch."):("Shift complete! You saved $"+saved.toLocaleString()+" vs. the old way (redispatch cost $"+Math.round(oldCost).toLocaleString()+")."); showToast("Evening shift complete! Saved $"+saved.toLocaleString()); return; } stepIdx++; var sc=SCENARIOS[scenarioIdx]; var pNow=getInjections(scenarioIdx,stepIdx); var baseLines=BASE_LINES.map(function(l,i){ return Object.assign({},l,{closed:true,tripped:(sc.trippedLine===i&&stepIdx>=2)}); }); var oldRes=solvePowerFlow(pNow,baseLines,0,0); oldCost+=oldRes.overloadMW*620; applyState(); var curRes=solvePowerFlow(pNow,lines,pstA,pstB); yourCost+=curRes.overloadMW*620; if(curRes.maxPct>peakPct) peakPct=curRes.maxPct; updateUI(curRes); if(sc.trippedLine>=0&&stepIdx===2){ showToast("Lightning strike! North Sub to Downtown line tripped offline!"); } else if(curRes.redCount>0){ showToast(curRes.redCount+" line"+(curRes.redCount>1?"s":"")+" overloaded! Flip a switch or turn a PST valve."); } }
+  function startPlay(){ if(playing){ stopPlay(); return; } if(stepIdx>=10) resetScenario(scenarioIdx); playing=true; document.getElementById("btnPlay").textContent="\u23F8 Pause Surge"; playTimer=setInterval(advanceStep,2800); }
+  function stopPlay(){ playing=false; clearInterval(playTimer); document.getElementById("btnPlay").textContent=stepIdx>=10?"\u21BB Replay Evening":"\u25B6 Resume Surge"; }
+  function resetScenario(idx){ stopPlay(); scenarioIdx=idx; stepIdx=0; yourCost=0; oldCost=0; peakPct=0; pstA=0; pstB=0; pstAEl.value=0; pstBEl.value=0; lines=BASE_LINES.map(function(l){ return Object.assign({},l,{flow:0,pct:0,tripped:false}); }); document.querySelectorAll(".pill").forEach(function(el,i){ el.classList.toggle("active",i===idx); }); document.getElementById("btnPlay").textContent="\u25B6 Start Evening Surge"; document.getElementById("scoreSummary").textContent=SCENARIOS[idx].desc; renderSwitchButtons(); applyState(); }
+  function runCanosAI(){ var t0=performance.now(); var swIndices=[]; lines.forEach(function(l,i){ if(l.switchable) swIndices.push(i); }); var best=null; var angles=[-20,-14,-8,-4,0,4,8,14,20]; for(var mask=0;mask<(1<<swIndices.length);mask++){ var testLines=lines.map(function(l){ return Object.assign({},l); }); swIndices.forEach(function(li,bit){ testLines[li].closed=Boolean((mask>>bit)&1); }); for(var ai=0;ai<angles.length;ai++){ for(var bi=0;bi<angles.length;bi++){ var r=solvePowerFlow(nodeP,testLines,angles[ai],angles[bi]); if(!r.valid) continue; var score=r.overloadMW*100+r.maxPct; if(!best||score<best.score) best={score:score,mask:mask,a:angles[ai],b:angles[bi],r:r}; } } } var elapsed=(performance.now()-t0).toFixed(1); if(best){ swIndices.forEach(function(li,bit){ lines[li].closed=Boolean((best.mask>>bit)&1); }); pstA=best.a; pstB=best.b; pstAEl.value=pstA; pstBEl.value=pstB; renderSwitchButtons(); applyState(); document.getElementById("aiNote").textContent="CANOS AI searched 1,296 grid states in "+elapsed+" ms \u2192 max line loading "+Math.round(best.r.maxPct)+"% ("+best.r.redCount+" red)."; showToast("CANOS AI found optimal routing in "+elapsed+" ms!"); } }
+  canvas.addEventListener("click",function(e){ var rect=canvas.getBoundingClientRect(); var mx=((e.clientX-rect.left)/rect.width)*canvas.width; var my=((e.clientY-rect.top)/rect.height)*canvas.height; var bestIdx=-1, bestDist=32; lines.forEach(function(l,idx){ if(!l.switchable) return; var a=NODES[l.u], b=NODES[l.v]; var tp=l.tPos||0.5; var d=Math.hypot(mx-(a.x+(b.x-a.x)*tp), my-(a.y+(b.y-a.y)*tp)); if(d<bestDist){ bestDist=d; bestIdx=idx; } }); if(bestIdx>=0) toggleSwitch(bestIdx); });
+  pstAEl.addEventListener("input",function(){ pstA=Number(pstAEl.value); applyState(); });
+  pstBEl.addEventListener("input",function(){ pstB=Number(pstBEl.value); applyState(); });
+  document.getElementById("btnPlay").addEventListener("click",startPlay);
+  document.getElementById("btnStep").addEventListener("click",function(){ stopPlay(); advanceStep(); });
+  document.getElementById("btnReset").addEventListener("click",function(){ resetScenario(scenarioIdx); });
+  document.getElementById("btnAI").addEventListener("click",runCanosAI);
+  document.querySelectorAll(".pill").forEach(function(el){ el.addEventListener("click",function(){ resetScenario(Number(el.dataset.sc)); }); });
+  function lineColor(pct){ if(pct>100) return "#ef4444"; if(pct>=75) return "#f59e0b"; return "#22c55e"; }
+  function draw(){ animT+=0.025; ctx.clearRect(0,0,canvas.width,canvas.height); ctx.strokeStyle="rgba(148,163,184,0.08)"; ctx.lineWidth=1; for(var x=40;x<canvas.width;x+=48){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke(); } for(var y=40;y<canvas.height;y+=48){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke(); } for(var li=0;li<lines.length;li++){ var l=lines[li], a=NODES[l.u], b=NODES[l.v], tp=l.tPos||0.5, mx=a.x+(b.x-a.x)*tp, my=a.y+(b.y-a.y)*tp; if(l.tripped){ ctx.save(); ctx.setLineDash([7,7]); ctx.strokeStyle="rgba(239,68,68,0.5)"; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.restore(); ctx.fillStyle="#ef4444"; ctx.font="bold 13px system-ui,sans-serif"; ctx.textAlign="center"; ctx.fillText("X TRIPPED",mx,my-6); continue; } if(l.switchable&&!l.closed){ ctx.save(); ctx.setLineDash([8,8]); ctx.strokeStyle="rgba(148,163,184,0.45)"; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.restore(); } else { var col=lineColor(l.pct); var pulse=l.pct>100?(1.5+Math.sin(animT*7)*1.5):0; ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=(l.pct>100?7.5:(l.pct>=75?5.5:4.2))+pulse; ctx.shadowColor=col; ctx.shadowBlur=l.pct>100?18:8; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.restore(); var dir=l.flow>=0?1:-1; var spd=0.25+Math.min(1.6,Math.abs(l.flow)/140); for(var k=0;k<3;k++){ var frac=((animT*spd*dir+k/3)%1+1)%1; var px=a.x+(b.x-a.x)*frac, py=a.y+(b.y-a.y)*frac; ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(px,py,l.pct>100?4:3,0,Math.PI*2); ctx.fill(); } } if(!(l.switchable&&!l.closed)){ ctx.fillStyle=l.pct>100?"#b91c1c":"rgba(13,20,41,0.9)"; ctx.strokeStyle=lineColor(l.pct); ctx.lineWidth=1.5; ctx.beginPath(); ctx.roundRect(mx-22,my-11,44,22,11); ctx.fill(); ctx.stroke(); ctx.fillStyle="#fff"; ctx.font="bold 12px system-ui,sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(Math.round(l.pct)+"%",mx,my); } if(l.switchable){ var bx=mx, by=my+(l.closed?22:0); ctx.fillStyle=l.closed?"#0ea5e9":"#f59e0b"; ctx.beginPath(); ctx.roundRect(bx-30,by-10,60,20,10); ctx.fill(); ctx.fillStyle="#0b1224"; ctx.font="800 11px system-ui,sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(l.closed?"SW ON":"SW OFF",bx,by); } if(l.pst){ var ang=l.pst==="A"?pstA:pstB; ctx.fillStyle="#fbbf24"; ctx.beginPath(); ctx.roundRect(mx-34,my-33,68,20,10); ctx.fill(); ctx.fillStyle="#141c3a"; ctx.font="800 11px system-ui,sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("PST-"+l.pst+" "+(ang>0?"+":"")+ang+"\u00B0",mx,my-23); } } NODES.forEach(function(n,i){ var p=Math.round(nodeP[i]); var ring=n.kind==="gen"?"#38bdf8":(n.kind==="load"?"#f4a623":"#cbd5e1"); ctx.save(); ctx.fillStyle="#141c3a"; ctx.strokeStyle=ring; ctx.lineWidth=3.5; ctx.beginPath(); ctx.arc(n.x,n.y,26,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.restore(); ctx.font="20px system-ui,sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(n.icon,n.x,n.y+1); ctx.fillStyle="#fff8ee"; ctx.font="bold 13px system-ui,sans-serif"; ctx.fillText(n.name,n.x,n.y+39); ctx.fillStyle=p>=0?"#7dd3fc":"#fcd34d"; ctx.font="700 11.5px system-ui,sans-serif"; ctx.fillText((p>=0?"+":"")+p+" MW",n.x,n.y+54); }); requestAnimationFrame(draw); }
+  resetScenario(0);
+  stepIdx=4; applyState();
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
